@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${title}">Administration</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="topbar">
+    <div>
+        Signed in as
+        <strong sec:authentication="name">admin</strong>
+        <span sec:authentication="principal.authorities"></span>
+    </div>
+    <div>
+        <a th:href="@{/books}">Catalogue</a>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button type="submit">Log out</button>
+        </form>
+    </div>
+</div>
+
+<h1>Administration</h1>
+<p>Query executed against the database:</p>
+<pre th:text="${query}">select username, password_hash from app_user</pre>
+
+<table>
+    <tr><th>username</th><th>password_hash</th><th>length</th></tr>
+    <tr th:each="row : ${rows}">
+        <td th:text="${row.username}">user</td>
+        <td class="hash" th:text="${row.password_hash}">hash</td>
+        <td th:text="${#strings.length(row.password_hash)}">60</td>
+    </tr>
+</table>
+
+<h2>Roles</h2>
+<table>
+    <tr><th>username</th><th>role</th></tr>
+    <tr th:each="role : ${roles}">
+        <td th:text="${role.username}">user</td>
+        <td th:text="${role.role}">USER</td>
+    </tr>
+</table>
+</body>
+</html>

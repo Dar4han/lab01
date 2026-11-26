@@ -32,7 +32,15 @@ public class BookPageController {
                          @RequestParam int year,
                          RedirectAttributes redirect) {
         Book saved = service.create(new Book(null, title, author, year));
-        redirect.addFlashAttribute("message", "Book «" + saved.title() + "» has been added");
+        redirect.addFlashAttribute("message", "Book «" + saved.getTitle() + "» has been added");
+        return "redirect:/books";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable long id, RedirectAttributes redirect) {
+        if (service.delete(id)) {
+            redirect.addFlashAttribute("message", "Book #" + id + " has been deleted");
+        }
         return "redirect:/books";
     }
 }

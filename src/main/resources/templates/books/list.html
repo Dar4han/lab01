@@ -1,31 +1,59 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title th:text="${title}">Catalogue</title>
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-    <h1 th:text="${title}">Catalogue</h1>
- 
-    <p th:if="${message}" class="flash" th:text="${message}"></p>
+<div class="topbar">
+    <div>
+        Signed in as
+        <strong sec:authentication="name">user</strong>
+        <span sec:authentication="principal.authorities"></span>
+    </div>
+    <div>
+        <a th:href="@{/}">Home</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">Administration</a>
+        <form th:action="@{/logout}" method="post" class="inline">
+            <button type="submit">Log out</button>
+        </form>
+    </div>
+</div>
 
-    <!-- Форма добавления книги (для проверки POST /books) -->
-    <form action="#" th:action="@{/books}" method="post" style="margin-bottom: 20px;">
-        <input type="text" name="title" placeholder="Title" required>
-        <input type="text" name="author" placeholder="Author" required>
-        <input type="number" name="year" placeholder="Year" required>
-        <button type="submit">Add Book</button>
-    </form>
- 
-    <table>
-        <tr><th>#</th><th>Title</th><th>Author</th><th>Year</th></tr>
-        <tr th:each="book : ${books}">
-            <td th:text="${book.id}">1</td>
-            <td th:text="${book.title}">Title</td>
-            <td th:text="${book.author}">Author</td>
-            <td th:text="${book.year}">2020</td>
-        </tr>
-    </table>
+<h1 th:text="${title}">Catalogue</h1>
+<p th:if="${message}" class="flash" th:text="${message}"></p>
+
+<form sec:authorize="hasRole('ADMIN')" th:action="@{/books}" method="post" class="book-form">
+    <input type="text" name="title" placeholder="Title" required>
+    <input type="text" name="author" placeholder="Author" required>
+    <input type="number" name="year" placeholder="Year" required>
+    <button type="submit">Add Book</button>
+</form>
+<p sec:authorize="hasRole('USER') and !hasRole('ADMIN')" class="hint">
+    You can read the catalogue. Creating and deleting books is reserved for administrators.
+</p>
+
+<table>
+    <tr>
+        <th>#</th>
+        <th>Title</th>
+        <th>Author</th>
+        <th>Year</th>
+        <th sec:authorize="hasRole('ADMIN')">Action</th>
+    </tr>
+    <tr th:each="book : ${books}">
+        <td th:text="${book.id}">1</td>
+        <td th:text="${book.title}">Title</td>
+        <td th:text="${book.author}">Author</td>
+        <td th:text="${book.year}">2020</td>
+        <td sec:authorize="hasRole('ADMIN')">
+            <form th:action="@{/books/{id}/delete(id=${book.id})}" method="post" class="inline">
+                <button type="submit">Delete</button>
+            </form>
+        </td>
+    </tr>
+</table>
 </body>
 </html>

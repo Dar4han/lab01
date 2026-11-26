@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lab: Transactions &amp; Flyway</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<h1>Spring Transactions and Schema Versioning</h1>
+<p>Student: Serik Darkhan · Group: IT1CCO-2504 · Database: H2 · Migrations: Flyway</p>
+<p>
+    <a href="/h2-console" target="_blank">H2 Console</a> ·
+    <a href="/tx/api/flyway">flyway_schema_history JSON</a> ·
+    <a href="/tx/api/isolation?level=READ_COMMITTED">Isolation READ_COMMITTED</a> ·
+    <a href="/tx/api/isolation?level=REPEATABLE_READ">Isolation REPEATABLE_READ</a>
+</p>
+
+<p th:if="${message}" class="flash" th:text="${message}"></p>
+<p th:if="${error}" class="flash error" th:text="${error}"></p>
+
+<h2>Accounts</h2>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Owner</th>
+        <th>Balance</th>
+        <th>Status</th>
+        <th>Version</th>
+    </tr>
+    <tr th:each="a : ${accounts}">
+        <td th:text="${a.id}">1</td>
+        <td th:text="${a.ownerName}">Alice</td>
+        <td th:text="${a.balance}">0</td>
+        <td th:text="${a.status}">ACTIVE</td>
+        <td th:text="${a.version}">0</td>
+    </tr>
+</table>
+
+<h2>Task A — Transfer (atomic)</h2>
+<form th:action="@{/tx/transfer}" method="post">
+    <input type="number" name="fromId" value="1" title="fromId">
+    <input type="number" name="toId" value="2" title="toId">
+    <input type="number" step="0.01" name="amount" value="100.00" title="amount">
+    <button type="submit">Transfer 100 Alice → Bob</button>
+</form>
+
+<h2>Task A — Rollback after debit</h2>
+<form th:action="@{/tx/rollback-demo}" method="post">
+    <input type="hidden" name="fromId" value="1">
+    <input type="hidden" name="toId" value="2">
+    <input type="hidden" name="amount" value="50.00">
+    <button type="submit">Debit then throw RuntimeException</button>
+</form>
+
+<h2>Task B — Propagation</h2>
+<form th:action="@{/tx/propagation}" method="post">
+    <input type="hidden" name="fromId" value="1">
+    <input type="hidden" name="toId" value="2">
+    <input type="hidden" name="amount" value="10.00">
+    <input type="hidden" name="mode" value="REQUIRED">
+    <button type="submit">REQUIRED audit then fail outer TX</button>
+</form>
+<form th:action="@{/tx/propagation}" method="post">
+    <input type="hidden" name="fromId" value="1">
+    <input type="hidden" name="toId" value="2">
+    <input type="hidden" name="amount" value="10.00">
+    <input type="hidden" name="mode" value="REQUIRES_NEW">
+    <button type="submit">REQUIRES_NEW audit then fail outer TX</button>
+</form>
+
+<h2>Task D — Optimistic locking</h2>
+<form th:action="@{/tx/optimistic-lock}" method="post">
+    <input type="hidden" name="accountId" value="1">
+    <button type="submit">Stale second update on Alice</button>
+</form>
+
+<h2>Audit log</h2>
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Message</th>
+        <th>Created</th>
+    </tr>
+    <tr th:each="row : ${audits}">
+        <td th:text="${row.id}">1</td>
+        <td th:text="${row.message}">msg</td>
+        <td th:text="${row.createdAt}">time</td>
+    </tr>
+    <tr th:if="${#lists.isEmpty(audits)}">
+        <td colspan="3">No audit rows yet</td>
+    </tr>
+</table>
+</body>
+</html>

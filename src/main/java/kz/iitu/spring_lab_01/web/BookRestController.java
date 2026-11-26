@@ -1,5 +1,6 @@
 package kz.iitu.spring_lab_01.web;
 
+import jakarta.validation.Valid;
 import kz.iitu.spring_lab_01.catalog.Book;
 import kz.iitu.spring_lab_01.catalog.BookService;
 import org.springframework.http.ResponseEntity;
@@ -25,17 +26,15 @@ public class BookRestController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Book> find(@PathVariable long id) {
-        return service.findById(id)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+    public Book find(@PathVariable long id) {
+        return service.requireById(id);
     }
 
     @PostMapping
-    public ResponseEntity<Book> create(@RequestBody Book book) {
+    public ResponseEntity<Book> create(@Valid @RequestBody Book book) {
         Book saved = service.create(book);
         return ResponseEntity
-                .created(URI.create("/api/books/" + saved.id()))
+                .created(URI.create("/api/books/" + saved.getId()))
                 .body(saved);
     }
 
@@ -58,7 +57,7 @@ public class BookRestController {
     @GetMapping("/by-year/{year:\\d{4}}")
     public List<Book> findByYear(@PathVariable int year) {
         return service.findAll(null).stream()
-                .filter(b -> b.year() == year)
+                .filter(b -> b.getYear() == year)
                 .toList();
     }
 }
