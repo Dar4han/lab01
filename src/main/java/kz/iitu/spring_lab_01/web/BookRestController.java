@@ -2,6 +2,7 @@ package kz.iitu.spring_lab_01.web;
 
 import jakarta.validation.Valid;
 import kz.iitu.spring_lab_01.catalog.Book;
+import kz.iitu.spring_lab_01.catalog.BookDto;
 import kz.iitu.spring_lab_01.catalog.BookService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,8 +27,8 @@ public class BookRestController {
     }
 
     @GetMapping("/{id}")
-    public Book find(@PathVariable long id) {
-        return service.requireById(id);
+    public BookDto find(@PathVariable long id) {
+        return service.byId(id);
     }
 
     @PostMapping

@@ -29,6 +29,10 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/api/books/**").hasAnyRole("USER", "ADMIN")
                         .requestMatchers("/api/books/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // Lab 13 load test only. Remove this matcher before merging.
+                        .requestMatchers(HttpMethod.GET, "/api/slow").permitAll()
+                        .requestMatchers("/api/loans/**").permitAll()
+                        .requestMatchers("/actuator/health", "/actuator/caches").permitAll()
                         .anyRequest().denyAll())
                 .formLogin(form -> form
                         .loginPage("/login")

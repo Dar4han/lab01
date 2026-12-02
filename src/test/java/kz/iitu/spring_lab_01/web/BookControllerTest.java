@@ -1,6 +1,6 @@
 package kz.iitu.spring_lab_01.web;
 
-import kz.iitu.spring_lab_01.catalog.Book;
+import kz.iitu.spring_lab_01.catalog.BookDto;
 import kz.iitu.spring_lab_01.catalog.BookNotFoundException;
 import kz.iitu.spring_lab_01.catalog.BookService;
 import kz.iitu.spring_lab_01.security.SecurityConfiguration;
@@ -33,7 +33,7 @@ class BookControllerTest {
 
     @Test
     void existingBookIsReturnedWithItsTitle() throws Exception {
-        given(service.requireById(1L)).willReturn(new Book(1L, "Dune", "Herbert", 1965));
+        given(service.byId(1L)).willReturn(new BookDto(1L, "Dune", "Herbert", 1965, true));
 
         mockMvc.perform(get("/api/books/1"))
                 .andExpect(status().isOk())
@@ -42,7 +42,7 @@ class BookControllerTest {
 
     @Test
     void missingBookBecomes404() throws Exception {
-        given(service.requireById(7L)).willThrow(new BookNotFoundException(7L));
+        given(service.byId(7L)).willThrow(new BookNotFoundException(7L));
 
         mockMvc.perform(get("/api/books/7"))
                 .andExpect(status().isNotFound())
